@@ -1,0 +1,11 @@
+when:
+  - event: [push, pull_request]
+
+steps:
+  - name: validate
+    image: alpine:3.21
+    when:
+      - evaluate: 'SKIP_TESTS != "true" && not (CI_COMMIT_MESSAGE contains "[skip tests]")'
+    commands:
+      - test -f index.html
+      - test -f css/style.css
