@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iridium — hardwired java.</title>
+<meta name="description" content="iridium is a small, full-stack java framework. we do at compile time what spring does at runtime.">
+<meta name="theme-color" content="#F3F0E8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F3F0E8;
+    --paper-2: #E9E5DA;
+    --ink: #111111;
+    --ink-2: #3A3A3A;
+    --muted: #5C5A55;
+    --teal: #0F766E;
+    --phosphor: #5EEAD4;
+    --navy: #0B1220;
+    --navy-2: #131C2E;
+    --amber: #FDE68A;
+    --b: 2px solid var(--ink);
+    --sh: 6px 6px 0 var(--ink);
+    --sh-sm: 4px 4px 0 var(--ink);
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px; --s9: 112px;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --display: "Space Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    --wrap: 1180px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 400 15px/1.6 var(--mono);
+    background-image: radial-gradient(rgba(17,17,17,.09) 1px, transparent 1px);
+    background-size: 22px 22px;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip; /* guard: page never scrolls sideways */
+  }
+  ::selection { background: var(--phosphor); color: var(--ink); }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--s5); }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: var(--paper); padding: 8px 12px; z-index: 100; }
+  .skip:focus { left: 8px; }
+
+  /* ---------- buttons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; gap: var(--s2);
+    font: 700 14px/1 var(--mono); text-decoration: none; text-transform: lowercase;
+    padding: 14px 18px; border: var(--b); background: var(--paper); color: var(--ink);
+    box-shadow: var(--sh-sm); transition: transform .12s ease, box-shadow .12s ease, background .12s;
+  }
+  .btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+  .btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink); }
+  .btn.primary { background: var(--phosphor); }
+  .btn.dark { background: var(--ink); color: var(--paper); box-shadow: 4px 4px 0 var(--teal); }
+  .btn.dark:hover { box-shadow: 6px 6px 0 var(--teal); }
+  .btn .k { opacity: .6; font-weight: 400; }
+
+  /* ---------- nav ---------- */
+  .nav { position: sticky; top: 0; z-index: 50; background: var(--paper); border-bottom: var(--b); }
+  .nav .wrap { display: flex; align-items: center; gap: var(--s5); height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 700 18px/1 var(--display); }
+  .brand svg { width: 32px; height: 32px; border: var(--b); border-radius: 9px; box-shadow: 2px 2px 0 var(--ink); }
+  .brand .ver { font: 500 11px/1 var(--mono); border: var(--b); padding: 3px 5px; background: var(--paper-2); }
+  .nav ul { display: flex; gap: var(--s1); list-style: none; margin: 0 0 0 auto; padding: 0; }
+  .nav ul a { display: block; padding: 8px 10px; text-decoration: none; font-size: 14px; border: 2px solid transparent; }
+  .nav ul a:hover { border-color: var(--ink); background: var(--paper-2); }
+  .nav ul a::before { content: "/"; color: var(--teal); margin-right: 1px; }
+  .nav .btn { padding: 10px 14px; font-size: 13px; }
+
+  /* ---------- hero ---------- */
+  .hero { padding: var(--s8) 0 var(--s8); border-bottom: var(--b); }
+  .hero .wrap { display: grid; grid-template-columns: 1fr 1.08fr; gap: var(--s7); align-items: center; }
+  .hero .wrap > * { min-width: 0; }
+  .tag { display: inline-flex; gap: var(--s2); align-items: center; font-size: 13px; border: var(--b); background: var(--paper); padding: 6px 10px; box-shadow: var(--sh-sm); }
+  .tag b { background: var(--ink); color: var(--phosphor); padding: 1px 6px; font-weight: 700; }
+  h1 {
+    font: 700 clamp(48px, 7.4vw, 96px)/1.02 var(--display); letter-spacing: -.045em;
+    margin: var(--s6) 0 var(--s5);
+  }
+  h1 .hl { display: inline-block; line-height: 1; background: var(--phosphor); padding: 0 .08em .1em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  h1 .cur { display: inline-block; width: .5em; height: .85em; background: var(--ink); vertical-align: -.05em; margin-left: .06em; animation: blink 1.05s steps(1) infinite; }
+  .lede { font-size: 17px; max-width: 34ch; margin: 0 0 var(--s3); }
+  .core { color: var(--muted); font-size: 14px; max-width: 46ch; margin: 0 0 var(--s6); border-left: 4px solid var(--teal); padding-left: var(--s3); }
+  .ctas { display: flex; flex-wrap: wrap; gap: var(--s4); margin-bottom: var(--s6); }
+  .install { display: inline-flex; align-items: center; gap: var(--s3); font-size: 13px; border: var(--b); background: var(--paper-2); padding: 8px 12px; max-width: 100%; overflow-x: auto; white-space: nowrap; }
+  .install .p { color: var(--teal); font-weight: 700; }
+
+  /* ---------- terminal window ---------- */
+  .term { border: var(--b); background: var(--navy); color: #D7DEE8; box-shadow: 10px 10px 0 var(--ink); margin: 0; }
+  .term-bar { display: flex; align-items: center; gap: var(--s2); padding: 8px 12px; border-bottom: var(--b); background: var(--paper); color: var(--ink); font-size: 12px; }
+  .term-bar .dots { display: flex; gap: 6px; }
+  .term-bar .dots i { width: 12px; height: 12px; border: 2px solid var(--ink); display: block; }
+  .term-bar .dots i:nth-child(1) { background: var(--ink); }
+  .term-bar .dots i:nth-child(2) { background: var(--phosphor); }
+  .term-bar .t { margin: 0 auto; font-weight: 700; }
+  .term-body { padding: var(--s4) var(--s5) var(--s5); font-size: 13px; line-height: 1.7; min-height: 400px; overflow-x: auto; }
+  .ln { white-space: pre; }
+  .ln.hidden { visibility: hidden; }
+  .ps { color: var(--phosphor); font-weight: 700; }
+  .dim { color: #8D99AD; }
+  .ok { color: var(--phosphor); }
+  .yl { color: var(--amber); }
+  .wh { color: #F8FAFC; font-weight: 700; }
+  .done { color: var(--navy); background: var(--phosphor); font-weight: 800; padding: 0 4px; }
+  .caret { display: inline-block; width: .6em; height: 1.1em; background: var(--phosphor); vertical-align: -.2em; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ---------- ticker ---------- */
+  .ticker { background: var(--ink); color: var(--paper); border-bottom: var(--b); overflow: hidden; white-space: nowrap; font-size: 13px; }
+  .ticker .track { display: inline-block; padding: 10px 0; animation: tick 38s linear infinite; }
+  .ticker span { margin: 0 var(--s5); }
+  .ticker span::before { content: "■ "; color: var(--phosphor); }
+  @keyframes tick { to { transform: translateX(-50%); } }
+
+  /* ---------- sections ---------- */
+  section { padding: var(--s9) 0; border-bottom: var(--b); scroll-margin-top: 64px; }
+  .sec-head { display: grid; grid-template-columns: auto 1fr; gap: var(--s2) var(--s5); align-items: end; margin-bottom: var(--s7); }
+  .sec-no { font: 700 13px/1 var(--mono); border: var(--b); padding: 8px 10px; background: var(--ink); color: var(--phosphor); align-self: start; }
+  h2 { font: 700 clamp(32px, 4.6vw, 56px)/1 var(--display); letter-spacing: -.04em; margin: 0; }
+  .sec-head p { grid-column: 2; margin: var(--s3) 0 0; color: var(--ink-2); max-width: 62ch; }
+
+  /* pipeline */
+  .ascii { border: var(--b); background: var(--paper); box-shadow: var(--sh); padding: var(--s6); overflow-x: auto; margin: 0; }
+  .ascii pre { margin: 0; font: 500 13px/1.1 ui-monospace, "SF Mono", Menlo, "Cascadia Mono", Consolas, "DejaVu Sans Mono", "Liberation Mono", "Noto Sans Mono", monospace; letter-spacing: 0; color: var(--ink); }
+  .ascii .t { color: var(--teal); font-weight: 700; }
+  .ascii .cut { display: inline-block; overflow: hidden; white-space: pre; vertical-align: top; } /* pins rule length / ┼ column to exact char counts */
+  .ascii .gap { display: inline-block; vertical-align: top; }
+  .ascii .m { color: var(--muted); }
+  .ascii figcaption { margin-top: var(--s4); font-size: 12px; color: var(--muted); }
+  .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s5); margin-top: var(--s7); }
+  .note { border: var(--b); padding: var(--s5); background: var(--paper); }
+  .note h3 { font: 700 15px/1.3 var(--mono); margin: 0 0 var(--s2); }
+  .note h3::before { content: "$ "; color: var(--teal); }
+  .note p { margin: 0; font-size: 14px; color: var(--ink-2); }
+  .note s { color: var(--muted); }
+
+  /* code */
+  .code { border: var(--b); background: var(--navy); color: #D7DEE8; box-shadow: var(--sh); margin: 0; display: flex; flex-direction: column; min-width: 0; }
+  .code .fn { display: flex; justify-content: space-between; border-bottom: var(--b); background: var(--paper); color: var(--ink); padding: 6px 12px; font-size: 12px; font-weight: 700; }
+  .code .fn span:last-child { font-weight: 400; color: var(--muted); }
+  .code pre { margin: 0; padding: var(--s4) var(--s5); font: 400 13px/1.65 var(--mono); overflow-x: auto; flex: 1; }
+  .a { color: var(--phosphor); }
+  .kw { color: #93C5FD; }
+  .st { color: var(--amber); }
+  .cm { color: #8D99AD; font-style: italic; }
+  .ty { color: #F8FAFC; font-weight: 700; }
+
+  /* features */
+  .feat-grid { display: grid; grid-template-columns: repeat(4, 1fr); border-top: var(--b); border-left: var(--b); background: var(--paper); }
+  .feat { border-right: var(--b); border-bottom: var(--b); padding: var(--s5); position: relative; transition: background .15s; }
+  .feat:hover { background: var(--paper-2); }
+  .feat .ix { font-size: 11px; color: var(--muted); }
+  .feat h3 { font: 700 16px/1.2 var(--mono); margin: var(--s2) 0 var(--s2); }
+  .feat p { font-size: 13px; margin: 0 0 var(--s3); color: var(--ink-2); }
+  .feat code { font-size: 12px; background: var(--ink); color: var(--phosphor); padding: 2px 6px; display: inline-block; margin: 2px 2px 0 0; }
+  .feat.hot { background: var(--phosphor); }
+  .feat.hot:hover { background: #7FF0DD; }
+  .codes { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s5); margin-top: var(--s7); }
+  .codes pre { font-size: 12px; padding: var(--s4); }
+  @media (min-width: 1021px) and (max-width: 1200px) { .codes pre { font-size: 11px; } }
+
+  /* benchmarks */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s5); margin-bottom: var(--s7); }
+  .stat { border: var(--b); background: var(--paper); box-shadow: var(--sh); padding: var(--s5); }
+  .stat .big { font: 700 clamp(44px, 6vw, 72px)/1 var(--display); letter-spacing: -.05em; }
+  .stat .big small { font-size: .4em; letter-spacing: 0; }
+  .stat p { margin: var(--s2) 0 0; font-size: 13px; color: var(--ink-2); }
+  .stat:nth-child(2) { background: var(--phosphor); }
+  .charts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); }
+  .chart { border: var(--b); background: var(--paper); padding: var(--s5); margin: 0; min-width: 0; }
+  .chart figcaption { display: flex; justify-content: space-between; gap: var(--s3); font-size: 13px; font-weight: 700; margin-bottom: var(--s4); border-bottom: 2px dashed var(--ink); padding-bottom: var(--s2); }
+  .chart figcaption span { font-weight: 400; color: var(--muted); }
+  .rows { overflow-x: auto; }
+  .row { white-space: nowrap; font-size: 13px; line-height: 2; }
+  .row .l { display: inline-block; width: 12ch; }
+  .row .track { display: inline-block; width: 32ch; vertical-align: top; background: repeating-linear-gradient(90deg, rgba(17,17,17,.14) 0 1px, transparent 1px 1ch); }
+  .row .bar { display: inline-block; vertical-align: top; overflow: hidden; width: calc(var(--n) * 1ch); color: var(--ink-2); letter-spacing: 0; }
+  .row .v { margin-left: 1ch; color: var(--muted); }
+  .row.me .l, .row.me .v { font-weight: 800; color: var(--ink); }
+  .row.me .bar { color: var(--teal); }
+  .bench-foot { margin-top: var(--s5); font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); }
+  .bench-foot a { color: var(--teal); font-weight: 700; }
+  .bench-foot b { color: var(--ink); }
+
+  /* ecosystem */
+  .eco { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: var(--s5); }
+  .panel { border: var(--b); background: var(--paper); box-shadow: var(--sh); }
+  .panel h3 { margin: 0; font: 700 13px/1 var(--mono); padding: 10px 14px; border-bottom: var(--b); background: var(--ink); color: var(--paper); display: flex; justify-content: space-between; }
+  .panel h3 span { color: var(--phosphor); font-weight: 400; }
+  .panel .body { padding: var(--s5); font-size: 14px; }
+  .panel p.d { margin: 0 0 var(--s4); font-size: 13px; color: var(--ink-2); }
+  .kv { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; }
+  .kv dt { color: var(--teal); font-weight: 700; }
+  .kv dt::after { content: " ="; color: var(--muted); font-weight: 400; }
+  .kv dd { margin: 0; }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li { padding: 8px 0; border-bottom: 1px dashed rgba(17,17,17,.35); display: flex; justify-content: space-between; gap: var(--s3); }
+  .list li:last-child { border-bottom: 0; }
+  .list li b { flex: none; white-space: nowrap; }
+  .list li span { color: var(--muted); font-size: 12px; text-align: right; }
+  .list li b::before { content: "+ "; color: var(--teal); }
+  .list.cmd li b::before { content: "> "; }
+
+  /* steps */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s5); counter-reset: s; }
+  .step { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
+  .step h3 { margin: 0; font: 700 18px/1.2 var(--mono); display: flex; gap: var(--s3); align-items: center; }
+  .step h3::before { counter-increment: s; content: counter(s); display: inline-grid; place-items: center; width: 36px; height: 36px; border: var(--b); background: var(--phosphor); box-shadow: 3px 3px 0 var(--ink); font-size: 16px; flex: none; }
+  .step p { margin: 0; font-size: 13px; color: var(--ink-2); }
+  .step .code { flex: 1; }
+
+  /* maintainers */
+  .wanted { border: var(--b); background: var(--ink); color: var(--paper); box-shadow: 10px 10px 0 var(--teal); padding: var(--s7); display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--s6); align-items: center; }
+  .wanted pre { margin: 0 0 var(--s4); color: var(--phosphor); font: 700 13px/1.25 var(--mono); }
+  .wanted h2 { color: var(--paper); }
+  .wanted p { color: #CFCFCF; margin: var(--s4) 0 0; max-width: 52ch; }
+  .wanted .ctas { margin: 0; justify-content: flex-end; }
+  .wanted .btn { border-color: var(--paper); }
+  .wanted .btn.primary { box-shadow: 4px 4px 0 var(--paper); }
+  .wanted .btn.ghost { background: transparent; color: var(--paper); box-shadow: 4px 4px 0 var(--teal); }
+
+  /* footer */
+  footer { padding: var(--s7) 0 var(--s6); font-size: 13px; }
+  .foot { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: var(--s6); padding-bottom: var(--s6); border-bottom: var(--b); }
+  .foot h4 { margin: 0 0 var(--s3); font-size: 12px; color: var(--muted); font-weight: 500; }
+  .foot h4::before { content: "# "; color: var(--teal); }
+  .foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .foot a { text-decoration: none; }
+  .foot a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .foot .brand { margin-bottom: var(--s3); }
+  .foot p { margin: 0; color: var(--ink-2); max-width: 40ch; }
+  .legal { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s4); padding-top: var(--s5); color: var(--muted); }
+  .legal p { margin: 0; max-width: 72ch; }
+  .badges { display: flex; gap: var(--s2); }
+  .badges img { display: block; image-rendering: pixelated; border: 2px solid var(--ink); }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 1020px) {
+    .hero .wrap { grid-template-columns: 1fr; }
+    .feat-grid { grid-template-columns: repeat(2, 1fr); }
+    .codes, .steps { grid-template-columns: 1fr; }
+    .charts { grid-template-columns: 1fr; }
+    .eco { grid-template-columns: 1fr 1fr; }
+    .eco .panel:first-child { grid-column: 1 / -1; }
+    .wanted { grid-template-columns: 1fr; }
+    .wanted .ctas { justify-content: flex-start; }
+    .foot { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 900px) {
+    .nav .wrap { height: auto; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; gap: var(--s2) var(--s4); }
+    .nav ul { order: 3; width: 100%; margin: 0; flex-wrap: wrap; }
+    .nav .btn { margin-left: auto; }
+  }
+  @media (max-width: 760px) {
+    section { padding: var(--s8) 0; scroll-margin-top: 110px; }
+    .trio, .stats, .eco { grid-template-columns: 1fr; }
+    .sec-head { grid-template-columns: 1fr; }
+    .sec-head p { grid-column: 1; }
+    .ascii { padding: var(--s4); }
+    .ascii pre { font-size: min(13px, calc((100vw - 88px) / 47)); }
+    .wanted { padding: var(--s5); }
+  }
+  @media (max-width: 640px) {
+    body { font-size: 14px; }
+    .wrap { padding: 0 var(--s4); }
+    .hero { padding: var(--s7) 0; }
+    .feat-grid { grid-template-columns: 1fr; }
+    .term-body { font-size: clamp(9.5px, 2.7vw, 11.5px); padding: var(--s3) 10px; min-height: 340px; }
+    .row { font-size: 11px; }
+    .foot { grid-template-columns: 1fr; }
+    .term { box-shadow: 6px 6px 0 var(--ink); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .ticker .track { transform: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">skip to content</a>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="iridium home">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Iridium"><rect width="512" height="512" rx="112" fill="#0B1220"/><g fill="none" stroke-width="14" stroke-linecap="round"><path stroke="#D1D5DB" d="M152 120c80 56 128 56 208 0"/><path stroke="#5EEAD4" d="M152 392c80-56 128-56 208 0"/><path stroke="#5EEAD4" d="M120 168c56 64 56 112 0 176"/><path stroke="#D1D5DB" d="M392 168c-56 64-56 112 0 176"/></g><circle cx="256" cy="256" r="42" fill="#F8FAFC"/></svg>
+      iridium <span class="ver">27.0.0</span>
+    </a>
+    <nav aria-label="primary">
+      <ul>
+        <li><a href="https://iridium4j.io">docs</a></li>
+        <li><a href="#features">features</a></li>
+        <li><a href="#benchmarks">benchmarks</a></li>
+        <li><a href="#ecosystem">ecosystem</a></li>
+        <li><a href="https://codeberg.org/iridium-projects/iridium-framework">codeberg</a></li>
+      </ul>
+    </nav>
+    <a class="btn primary" href="#start">get started <span aria-hidden="true">→</span></a>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ============ hero ============ -->
+  <div class="hero" id="top">
+    <div class="wrap">
+      <div>
+        <span class="tag"><b>new</b> 27.0.0 · java 25 · gradle 9</span>
+        <h1>hardwired<br><span class="hl">java.</span><span class="cur" aria-hidden="true"></span></h1>
+        <p class="lede">a small, full-stack java framework. wired by the compiler, not at startup.</p>
+        <p class="core">we do at compile time what spring does at runtime. no reflection. no classpath scanning. no proxies.</p>
+        <div class="ctas">
+          <a class="btn primary" href="#start">get started <span aria-hidden="true">→</span></a>
+          <a class="btn" href="https://iridium4j.io"><span class="k" aria-hidden="true">$</span> read the docs</a>
+        </div>
+        <div class="install">
+          <span class="p" aria-hidden="true">+</span>
+          <code>id("io.iridium4j") version "27.0.0"</code>
+        </div>
+      </div>
+
+      <figure class="term" aria-labelledby="term-cap">
+        <figcaption id="term-cap" class="sr-only">terminal: running ./gradlew iridiumDev compiles the app, generates registrars, and boots the server. started in 647ms.</figcaption>
+        <div class="term-bar" aria-hidden="true">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="t">~/hello — iridiumDev</span>
+          <span>zsh</span>
+        </div>
+        <div class="term-body" id="term" aria-hidden="true">
+<div class="ln"><span class="ps">~/hello $</span> <span class="cmd wh" data-text="./gradlew iridiumDev">./gradlew iridiumDev</span></div>
+<div class="ln dim">&gt; Task :compileJava</div>
+<div class="ln">  <span class="yl">apt</span>  processing @Component @RestController @Valid</div>
+<div class="ln">  <span class="yl">gen</span>  HelloController$Registrar.java</div>
+<div class="ln">  <span class="yl">gen</span>  CreateTask$Validator.java</div>
+<div class="ln">  <span class="yl">gen</span>  META-INF/services/io.iridium4j…Registrar</div>
+<div class="ln dim">&gt; Task :iridiumDev</div>
+<div class="ln">  <span class="ok">✓</span> hot-reload agent attached</div>
+<div class="ln">  <span class="ok">✓</span> serviceloader → registrars loaded</div>
+<div class="ln">  <span class="ok">✓</span> beanpool wired  <span class="dim">reflection: 0  proxies: 0</span></div>
+<div class="ln">  <span class="ok">✓</span> GET /hello → HelloController#hello</div>
+<div class="ln">  <span class="ok">✓</span> undertow listening on :8080</div>
+<div class="ln"> </div>
+<div class="ln">  <span class="done">started in 647ms</span>  <span class="dim">watching src/ for changes</span></div>
+<div class="ln"><span class="ps">~/hello $</span> <span class="caret"></span></div>
+        </div>
+      </figure>
+    </div>
+  </div>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="track">
+      <span>no reflection</span><span>no classpath scanning</span><span>no proxies</span><span>compile-time di</span><span>generated validators</span><span>virtual threads</span><span>hot reload</span><span>fat jar via shadowjar</span><span>no main class needed</span>
+      <span>no reflection</span><span>no classpath scanning</span><span>no proxies</span><span>compile-time di</span><span>generated validators</span><span>virtual threads</span><span>hot reload</span><span>fat jar via shadowjar</span><span>no main class needed</span>
+    </div>
+  </div>
+
+  <!-- ============ pipeline ============ -->
+  <section id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-no">01</span>
+        <h2 id="how-h">compile time, not startup.</h2>
+        <p>annotation processors write the wiring while javac runs. at runtime the launcher just loads what was generated. nothing left to discover.</p>
+      </div>
+
+      <figure class="ascii">
+<pre role="img" aria-label="pipeline diagram. build time: annotations, then processors, then generated registrars, validators and routes, then META-INF services in the jar. run time: ServiceLoader reads the registrars, fills one BeanPool, the undertow web server starts, and requests are dispatched to your handlers."><span class="cut" style="width:77ch"><span class="t">╌╌╌ build time </span><span class="m">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span>
+
+┌───────────────┐   ┌───────────────┐   ┌───────────────┐   ┌───────────────┐
+│ <b>annotations</b>   │──▶│ <b>processors</b>    │──▶│ <b>generated</b>     │──▶│ <b>META-INF/</b>     │
+│ <span class="t">@Component</span>    │   │ javac apt     │   │ registrars    │   │ services      │
+│ <span class="t">@GET</span>  <span class="t">@Valid</span>  │   │ one per       │   │ validators    │   │ (in the jar)  │
+│ <span class="t">@Subscribe</span>    │   │ module        │   │ routes        │   │               │
+└───────────────┘   └───────────────┘   └───────────────┘   └───────┬───────┘
+<span class="gap" style="width:68ch"></span>│
+<span class="cut" style="width:68ch"><span class="t">╌╌╌ run time </span><span class="m">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span>┼<span class="m">╌╌╌╌╌╌╌╌</span>
+<span class="gap" style="width:68ch"></span>▼
+┌───────────────┐   ┌───────────────┐   ┌───────────────┐   ┌───────────────┐
+│ <b>dispatch</b>      │◀──│ <b>web server</b>    │◀──│ <b>BeanPool</b>      │◀──│ <b>ServiceLoader</b> │
+│ your handler  │   │ undertow      │   │ one pool      │   │ reads the     │
+│ + middleware  │   │ :8080         │   │ ctor inject   │   │ registrars    │
+└───────────────┘   └───────────────┘   └───────────────┘   └───────────────┘</pre>
+        <figcaption>fig. 1 — everything above the line happens on your machine, once. everything below happens in 647ms.</figcaption>
+      </figure>
+
+      <div class="trio">
+        <div class="note">
+          <h3>javac does the work</h3>
+          <p>processors generate registrars, validators, routes and <code>META-INF/services</code> files. you can read every line.</p>
+        </div>
+        <div class="note">
+          <h3>serviceloader boots it</h3>
+          <p>the launcher loads generated registrars into a single beanpool. <s>scanning</s> <s>reflection</s> <s>proxies</s>.</p>
+        </div>
+        <div class="note">
+          <h3>errors at build time</h3>
+          <p>a missing bean or a broken route fails the compile, not the deploy. no <code>main</code> class needed either.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ features ============ -->
+  <section id="features" aria-labelledby="feat-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-no">02</span>
+        <h2 id="feat-h">ls ./features</h2>
+        <p>the full stack you expect from spring boot, generated instead of discovered.</p>
+      </div>
+
+      <div class="feat-grid">
+        <article class="feat hot">
+          <span class="ix">drwx 01</span>
+          <h3>dependency injection</h3>
+          <p>one beanpool, constructor injection, <code>List&lt;T&gt;</code> and <code>Optional&lt;T&gt;</code>.</p>
+          <code>@Component</code><code>@Bean</code>
+        </article>
+        <article class="feat">
+          <span class="ix">drwx 02</span>
+          <h3>config binding</h3>
+          <p>args &gt; env &gt; sysprops &gt; application.yml.</p>
+          <code>@Value</code><code>@ConfigurationProperties</code>
+        </article>
+        <article class="feat">
+          <span class="ix">drwx 03</span>
+          <h3>http routing</h3>
+          <p>generated routes for every verb, with virtual threads for body handlers.</p>
+          <code>@RestController</code><code>@GET</code><code>@POST</code>
+        </article>
+        <article class="feat">
+          <span class="ix">drwx 04</span>
+          <h3>request binding</h3>
+          <p>path, query, headers, cookies, bodies.</p>
+          <code>@PathVariable</code><code>@RequestBody</code>
+        </article>
+        <article class="feat">
+          <span class="ix">drwx 05</span>
+          <h3>validation</h3>
+          <p>validators are generated code, not runtime introspection.</p>
+          <code>@Valid</code><code>@Email</code><code>@EscapeHtml</code>
+        </article>
+        <article class="feat">
+          <span class="ix">drwx 06</span>
+          <h3>json + xml</h3>
+          <p>avaje json and jackson xml, swappable slots.</p>
+          <code>application/json</code>
+        </article>
+        <article class="feat">
+          <span class="ix">drwx 07</span>
+          <h3>events</h3>
+          <p>in-process publish / subscribe, wired at build time.</p>
+          <code>@Event</code><code>@Subscribe</code>
+        </article>
+        <article class="feat">
+          <span class="ix">drwx 08</span>
+          <h3>websockets</h3>
+          <p>netty-backed socket controllers.</p>
+          <code>@WSController</code>
+        </article>
+        <article class="feat">
+          <span class="ix">drwx 09</span>
+          <h3>hot reload</h3>
+          <p>a java agent swaps your code while the app keeps running.</p>
+          <code>./gradlew iridiumDev</code>
+        </article>
+        <article class="feat">
+          <span class="ix">drwx 10</span>
+          <h3>openapi</h3>
+          <p>contract-first: generate controllers from the spec.</p>
+          <code>openapi.yml</code>
+        </article>
+        <article class="feat">
+          <span class="ix">drwx 11</span>
+          <h3>actuator + logging</h3>
+          <p>health endpoints, slf4j, middleware.</p>
+          <code>/health</code><code>slf4j</code>
+        </article>
+        <article class="feat hot">
+          <span class="ix">drwx 12</span>
+          <h3>bean graph</h3>
+          <p>see exactly how your app is wired, then ship one fat jar.</p>
+          <code>./gradlew iridiumBeanGraph</code>
+        </article>
+      </div>
+
+      <div class="codes">
+        <figure class="code">
+          <figcaption class="fn"><span>GreetingService.java</span><span>di + config</span></figcaption>
+<pre><code><span class="a">@Component</span>
+<span class="kw">public final class</span> <span class="ty">GreetingService</span> {
+    <span class="kw">private final</span> <span class="ty">String</span> greeting;
+
+    <span class="kw">public</span> <span class="ty">GreetingService</span>(
+        <span class="a">@Value</span>(<span class="st">"app.greeting"</span>)
+        <span class="kw">final</span> <span class="ty">String</span> greeting) {
+        <span class="kw">this</span>.greeting = greeting;
+    }
+}</code></pre>
+        </figure>
+        <figure class="code">
+          <figcaption class="fn"><span>CreateTask.java</span><span>validation</span></figcaption>
+<pre><code><span class="kw">public record</span> <span class="ty">CreateTask</span>(
+    <span class="a">@NotNull</span> <span class="a">@Size</span>(min = <span class="st">1</span>, max = <span class="st">120</span>)
+    <span class="a">@EscapeHtml</span> <span class="ty">String</span> title,
+    <span class="a">@Email</span> <span class="ty">String</span> assignee
+) {}
+
+<span class="cm">// CreateTask$Validator is generated.</span>
+<span class="cm">// you can open it. it's just java.</span></code></pre>
+        </figure>
+        <figure class="code">
+          <figcaption class="fn"><span>Audit.java</span><span>events</span></figcaption>
+<pre><code><span class="a">@Event</span>
+<span class="kw">public record</span> <span class="ty">TaskCreated</span>(<span class="kw">long</span> id) {}
+
+<span class="a">@Component</span>
+<span class="kw">public final class</span> <span class="ty">Audit</span> {
+    <span class="a">@Subscribe</span>
+    <span class="kw">public void</span> on(
+            <span class="kw">final</span> <span class="ty">TaskCreated</span> event) {
+        <span class="cm">/* ... */</span>
+    }
+}</code></pre>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ benchmarks ============ -->
+  <section id="benchmarks" aria-labelledby="bench-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-no">03</span>
+        <h2 id="bench-h">./bench --compare</h2>
+        <p>the same task-manager api, built four times. java 25, i5-11400, 4 pinned cores, -Xmx512m. all four apps pass the same 16/16 api parity checks.</p>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="big">~5<small>x</small></div><p>faster cold startup than spring boot. 647 ms to first http 200.</p></div>
+        <div class="stat"><div class="big">~3.5<small>x</small></div><p>throughput vs spring boot on GET /api/tasks at 64 connections.</p></div>
+        <div class="stat"><div class="big">1/3</div><p>the memory. 127 MiB rss when ready, vs 361 MiB.</p></div>
+      </div>
+
+      <div class="charts">
+        <figure class="chart">
+          <figcaption>cold startup, median <span>lower is better</span></figcaption>
+          <div class="rows">
+            <div class="row me"><span class="l">iridium</span><span class="track"><span class="bar" style="--n:6.25" aria-hidden="true">████████████████████████████████</span></span><span class="v">647 ms</span></div>
+            <div class="row"><span class="l">micronaut</span><span class="track"><span class="bar" style="--n:10.07" aria-hidden="true">████████████████████████████████</span></span><span class="v">1,042 ms</span></div>
+            <div class="row"><span class="l">quarkus</span><span class="track"><span class="bar" style="--n:12.26" aria-hidden="true">████████████████████████████████</span></span><span class="v">1,269 ms</span></div>
+            <div class="row"><span class="l">spring boot</span><span class="track"><span class="bar" style="--n:32" aria-hidden="true">████████████████████████████████</span></span><span class="v">3,312 ms</span></div>
+          </div>
+        </figure>
+        <figure class="chart">
+          <figcaption>GET /api/tasks @64 conns <span>higher is better</span></figcaption>
+          <div class="rows">
+            <div class="row me"><span class="l">iridium</span><span class="track"><span class="bar" style="--n:32" aria-hidden="true">████████████████████████████████</span></span><span class="v">234,613 req/s</span></div>
+            <div class="row"><span class="l">micronaut</span><span class="track"><span class="bar" style="--n:25.22" aria-hidden="true">████████████████████████████████</span></span><span class="v">184,914</span></div>
+            <div class="row"><span class="l">quarkus</span><span class="track"><span class="bar" style="--n:16.25" aria-hidden="true">████████████████████████████████</span></span><span class="v">119,173</span></div>
+            <div class="row"><span class="l">spring boot</span><span class="track"><span class="bar" style="--n:8.99" aria-hidden="true">████████████████████████████████</span></span><span class="v">65,896</span></div>
+          </div>
+        </figure>
+        <figure class="chart">
+          <figcaption>rss when ready <span>lower is better</span></figcaption>
+          <div class="rows">
+            <div class="row me"><span class="l">iridium</span><span class="track"><span class="bar" style="--n:11.26" aria-hidden="true">████████████████████████████████</span></span><span class="v">127 MiB</span></div>
+            <div class="row"><span class="l">micronaut</span><span class="track"><span class="bar" style="--n:17.11" aria-hidden="true">████████████████████████████████</span></span><span class="v">193 MiB</span></div>
+            <div class="row"><span class="l">quarkus</span><span class="track"><span class="bar" style="--n:16.66" aria-hidden="true">████████████████████████████████</span></span><span class="v">188 MiB</span></div>
+            <div class="row"><span class="l">spring boot</span><span class="track"><span class="bar" style="--n:32" aria-hidden="true">████████████████████████████████</span></span><span class="v">361 MiB</span></div>
+          </div>
+        </figure>
+        <figure class="chart">
+          <figcaption>p99 latency GET /api/tasks @64 <span>lower is better</span></figcaption>
+          <div class="rows">
+            <div class="row me"><span class="l">iridium</span><span class="track"><span class="bar" style="--n:9.56" aria-hidden="true">████████████████████████████████</span></span><span class="v">1.18 ms</span></div>
+            <div class="row"><span class="l">micronaut</span><span class="track"><span class="bar" style="--n:13.04" aria-hidden="true">████████████████████████████████</span></span><span class="v">1.61 ms</span></div>
+            <div class="row"><span class="l">quarkus</span><span class="track"><span class="bar" style="--n:32" aria-hidden="true">████████████████████████████████</span></span><span class="v">3.95 ms</span></div>
+            <div class="row"><span class="l">spring boot</span><span class="track"><span class="bar" style="--n:24.06" aria-hidden="true">████████████████████████████████</span></span><span class="v">2.97 ms</span></div>
+          </div>
+        </figure>
+      </div>
+
+      <div class="bench-foot">
+        <span><b>demo-tasks benchmark, jvm mode.</b></span>
+        <span>peak: GET /api/tasks/1 @64 conns → <b>247,754 req/s</b></span>
+        <a href="https://codeberg.org/iridium-projects/iridium-framework">read the methodology →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ecosystem ============ -->
+  <section id="ecosystem" aria-labelledby="eco-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-no">04</span>
+        <h2 id="eco-h">tree ./ecosystem</h2>
+        <p>pluggable slots with exactly one component each, optional extensions on top, and devtools for the boring parts.</p>
+      </div>
+
+      <div class="eco">
+        <div class="panel">
+          <h3>components.conf <span>1 per slot</span></h3>
+          <div class="body">
+            <p class="d">swap any slot without touching your code.</p>
+            <dl class="kv">
+              <dt>web-server</dt><dd>undertow</dd>
+              <dt>json</dt><dd>avaje json</dd>
+              <dt>xml</dt><dd>jackson xml</dd>
+              <dt>websocket</dt><dd>netty</dd>
+            </dl>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>extensions/ <span>optional</span></h3>
+          <div class="body">
+            <ul class="list">
+              <li><b>openapi</b><span>contract-first codegen</span></li>
+              <li><b>actuator</b><span>health</span></li>
+              <li><b>hot reloading</b><span>java agent</span></li>
+              <li><b>data</b><span>jimmer</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>devtools/ <span>gradle</span></h3>
+          <div class="body">
+            <ul class="list cmd">
+              <li><b>iridiumDev</b><span>hot reload</span></li>
+              <li><b>iridiumBeanGraph</b><span>wiring</span></li>
+              <li><b>shadowJar</b><span>fat jar</span></li>
+              <li><b>forgery</b><span>source gen toolkit</span></li>
+              <li><b>templates</b><span>project · component · extension</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ get started ============ -->
+  <section id="start" aria-labelledby="start-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-no">05</span>
+        <h2 id="start-h">three steps. no main().</h2>
+        <p>requires java 25 and gradle 9. the plugin defaults <code>mainClass</code> to <code>io.iridium4j.Main</code>.</p>
+      </div>
+
+      <ol class="steps" style="list-style:none;margin:0;padding:0">
+        <li class="step">
+          <h3>add the plugin</h3>
+          <p>one line in your build. the plugin wires processors and runtime.</p>
+          <figure class="code">
+            <figcaption class="fn"><span>build.gradle.kts</span><span>kotlin</span></figcaption>
+<pre><code>plugins {
+    id(<span class="st">"io.iridium4j"</span>) version <span class="st">"27.0.0"</span>
+}</code></pre>
+          </figure>
+        </li>
+        <li class="step">
+          <h3>write a controller</h3>
+          <p>annotate it. the route is generated when you compile.</p>
+          <figure class="code">
+            <figcaption class="fn"><span>HelloController.java</span><span>java</span></figcaption>
+<pre><code><span class="a">@RestController</span>
+<span class="kw">public final class</span> <span class="ty">HelloController</span> {
+
+    <span class="a">@GET</span>(<span class="st">"/hello"</span>)
+    <span class="kw">public</span> <span class="ty">Response</span>&lt;?&gt; hello(
+        <span class="a">@RequestParam</span>(defaultValue = <span class="st">"world"</span>)
+        <span class="kw">final</span> <span class="ty">String</span> name) {
+        <span class="kw">return</span> <span class="ty">Response</span>.ok(<span class="st">"Hello, "</span> + name + <span class="st">"!"</span>);
+    }
+}</code></pre>
+          </figure>
+        </li>
+        <li class="step">
+          <h3>run it</h3>
+          <p>hot reload while you work, one fat jar when you ship.</p>
+          <figure class="code">
+            <figcaption class="fn"><span>terminal</span><span>sh</span></figcaption>
+<pre><code><span class="a">$</span> ./gradlew iridiumDev        <span class="cm"># hot reload</span>
+<span class="a">$</span> ./gradlew iridiumBeanGraph  <span class="cm"># visualize wiring</span>
+<span class="a">$</span> ./gradlew shadowJar         <span class="cm"># fat jar</span>
+
+<span class="cm"># application.yml</span>
+<span class="kw">iridium</span>:
+  <span class="kw">server</span>:
+    <span class="kw">port</span>: <span class="st">8080</span></code></pre>
+          </figure>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ maintainers ============ -->
+  <section id="community" aria-labelledby="comm-h">
+    <div class="wrap">
+      <div class="wanted">
+        <div>
+<pre aria-hidden="true">┌─ issue #0 ─────────────────┐
+│ status: <span style="color:#F3F0E8">open</span> · help wanted │
+└────────────────────────────┘</pre>
+          <h2 id="comm-h">maintainers wanted.</h2>
+          <p>iridium is small on purpose and built in the open. if compile-time java sounds like fun, come help shape processors, components and docs.</p>
+        </div>
+        <div class="ctas">
+          <a class="btn primary" href="https://codeberg.org/iridium-projects/iridium-framework">contribute on codeberg →</a>
+          <a class="btn ghost" href="mailto:contact@iridium4j.io">contact@iridium4j.io</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="brand" href="#top" aria-label="iridium home">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Iridium"><rect width="512" height="512" rx="112" fill="#0B1220"/><g fill="none" stroke-width="14" stroke-linecap="round"><path stroke="#D1D5DB" d="M152 120c80 56 128 56 208 0"/><path stroke="#5EEAD4" d="M152 392c80-56 128-56 208 0"/><path stroke="#5EEAD4" d="M120 168c56 64 56 112 0 176"/><path stroke="#D1D5DB" d="M392 168c-56 64-56 112 0 176"/></g><circle cx="256" cy="256" r="42" fill="#F8FAFC"/></svg>
+          iridium
+        </a>
+        <p>hardwired java. a small, full-stack java framework.</p>
+      </div>
+      <div>
+        <h4>docs</h4>
+        <ul>
+          <li><a href="https://iridium4j.io">documentation</a></li>
+          <li><a href="#start">get started</a></li>
+          <li><a href="#how">how it works</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>project</h4>
+        <ul>
+          <li><a href="#features">features</a></li>
+          <li><a href="#benchmarks">benchmarks</a></li>
+          <li><a href="#ecosystem">ecosystem</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>community</h4>
+        <ul>
+          <li><a href="https://codeberg.org/iridium-projects/iridium-framework">codeberg</a></li>
+          <li><a href="#community">maintainers wanted</a></li>
+          <li><a href="mailto:contact@iridium4j.io">contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal">
+      <p>iridium is open source. dependencies are available under the apache software license 2.0 or a compatible license. <br>© 2026 iridium</p>
+      <div class="badges">
+        <img src="../../assets/iridium88x31.gif" width="88" height="31" alt="iridium 88x31 badge">
+        <img src="../../assets/yyuh88x31.gif" width="88" height="31" alt="yyuh 88x31 badge">
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var term = document.getElementById("term");
+  if (!term || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var lines = Array.prototype.slice.call(term.querySelectorAll(".ln"));
+  var cmd = term.querySelector(".cmd");
+  var text = cmd.getAttribute("data-text");
+  lines.forEach(function (l, i) { if (i > 0) l.classList.add("hidden"); });
+  cmd.textContent = "";
+  var caret = document.createElement("span");
+  caret.className = "caret";
+  cmd.after(caret);
+  var i = 0;
+  function type() {
+    if (i < text.length) { cmd.textContent += text.charAt(i++); setTimeout(type, 45 + Math.random() * 55); }
+    else { setTimeout(function () { caret.remove(); reveal(1); }, 350); }
+  }
+  function reveal(n) {
+    if (n >= lines.length) return;
+    lines[n].classList.remove("hidden");
+    var d = lines[n].classList.contains("dim") ? 260 : (n === lines.length - 2 ? 420 : 110);
+    setTimeout(function () { reveal(n + 1); }, n === lines.length - 1 ? 0 : d);
+  }
+  setTimeout(type, 600);
+})();
+</script>
+</body>
+</html>

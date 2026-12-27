@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>iridium — redesign concepts</title>
+  <style>
+    :root { --bg:#0B1220; --fg:#F8FAFC; --muted:#94A3B8; --teal:#5EEAD4; --line:rgba(255,255,255,.08); }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 64rem; margin: 0 auto; padding: 4rem 1.5rem; }
+    header { display:flex; align-items:center; gap:.875rem; margin-bottom:.5rem; }
+    header svg { width:40px; height:40px; }
+    h1 { font-size:1.75rem; margin:0; letter-spacing:-.02em; }
+    p.lead { color:var(--muted); margin:0 0 2.5rem; }
+    ol { list-style:none; padding:0; margin:0; display:grid; gap:1rem; grid-template-columns:repeat(auto-fill, minmax(18rem, 1fr)); counter-reset:c; }
+    li { counter-increment:c; }
+    a.card { display:block; height:100%; padding:1.5rem; border:1px solid var(--line); border-radius:14px; color:inherit; text-decoration:none; background:rgba(255,255,255,.02); transition:border-color .2s, transform .2s; }
+    a.card:hover, a.card:focus-visible { border-color:var(--teal); transform:translateY(-2px); outline:none; }
+    a.card::before { content:"0" counter(c); font:600 .75rem ui-monospace, monospace; color:var(--teal); }
+    a.card h2 { margin:.25rem 0 .5rem; font-size:1.25rem; }
+    a.card p { margin:0; color:var(--muted); font-size:.9375rem; }
+    footer { margin-top:3rem; color:var(--muted); font-size:.875rem; }
+    footer a { color:var(--teal); }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Iridium"><rect width="512" height="512" rx="112" fill="#0B1220" stroke="#1e293b" stroke-width="8"/><g fill="none" stroke-width="14" stroke-linecap="round"><path stroke="#D1D5DB" d="M152 120c80 56 128 56 208 0"/><path stroke="#5EEAD4" d="M152 392c80-56 128-56 208 0"/><path stroke="#5EEAD4" d="M120 168c56 64 56 112 0 176"/><path stroke="#D1D5DB" d="M392 168c-56 64-56 112 0 176"/></g><circle cx="256" cy="256" r="42" fill="#F8FAFC"/></svg>
+    <h1>iridium — redesign concepts</h1>
+  </header>
+  <p class="lead">Five directions for iridium4j.io. Same content, same real benchmark numbers, different personalities.</p>
+  <ol>
+    <li><a class="card" href="01-hardwired/"><h2>Hardwired</h2><p>Dark, premium dev-tool flagship. Glass cards, bento grid, tabbed code hero, iridescent teal glow.</p></a></li>
+    <li><a class="card" href="02-blueprint/"><h2>Blueprint</h2><p>Light engineering schematic. Grid paper, dimension lines, the compile-time pipeline drawn as a wiring diagram.</p></a></li>
+    <li><a class="card" href="03-editorial/"><h2>Editorial</h2><p>Typographic magazine layout. Big serif headlines, huge benchmark numerals, calm whitespace.</p></a></li>
+    <li><a class="card" href="04-terminal/"><h2>Terminal</h2><p>Lowercase neo-brutalist evolution of the current site. Mono type, hard shadows, ASCII diagrams, typing boot log.</p></a></li>
+    <li><a class="card" href="05-spectrum/"><h2>Spectrum</h2><p>Iridescent and vivid. Gradient mesh hero, glossy orb, rounded cards, animated data-viz benchmarks.</p></a></li>
+  </ol>
+  <footer>Current site: <a href="../index.html">../index.html</a></footer>
+</main>
+</body>
+</html>
